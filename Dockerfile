@@ -6,7 +6,7 @@ WORKDIR /app
 
 # 3. 安裝系統依賴 (rembg 底層 OpenCV 需要這些)
 RUN apt-get update && apt-get install -y \
-    libgl1-mesa-glx \
+    libgl1 \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
@@ -14,12 +14,15 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 5. 複製所有程式碼
-COPY . .
+# 5. 【優化關鍵】先只複製下載腳本
+COPY download_models.py .
 
-# 6. 【關鍵】在 Build 階段就下載 AI 模型
-# rembg 預設會存放在 /root/.u2net/
+# 6. 執行下載 (只要這個檔案沒改，模型就會被 Docker 永久快取)
 RUN python download_models.py
+
+# 7. 最後才複製剩下的所有程式碼 (如 main.py)
+# 這樣你改 main.py 時，Docker 就會直接跳過上面的模型下載步驟
+COPY . .
 
 # 7. 開放 8000 埠口
 EXPOSE 8000

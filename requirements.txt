@@ -4,3 +4,4 @@ rembg[cpu]
 boto3
 python-multipart
 Pillow
+dotenv

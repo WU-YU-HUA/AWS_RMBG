@@ -1,0 +1,14 @@
+services:
+  aws:
+    build: .
+    container_name: aws
+    ports:
+      - "8000:8000"
+    # 載入外部 .env 檔案中的變數
+    env_file:
+      - .env
+    # 設定自動重啟，如果因為記憶體問題崩潰會自己活過來
+    restart: always
+    # 如果你想在本地開發時實現「存檔即更新」，可以開啟下面這行
+    volumes:
+      - .:/app
